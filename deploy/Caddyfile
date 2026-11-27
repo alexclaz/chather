@@ -1,0 +1,10 @@
+# HTTPS in front of the app (camera/microphone only work over HTTPS outside localhost).
+# - Public domain (DNS pointing at the server): automatic Let's Encrypt certificate.
+# - localhost or internal-network IP: Caddy uses its own internal CA (the browser will ask you to trust it).
+# WebSocket (/_ws) is proxied automatically.
+# /rtc is LiveKit signaling (voice/video); media goes straight to ports 7881/TCP and 7882/UDP.
+{$DOMAIN:localhost} {
+	encode zstd gzip
+	reverse_proxy /rtc* livekit:7880
+	reverse_proxy app:3000
+}

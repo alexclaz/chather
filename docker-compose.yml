@@ -1,0 +1,86 @@
+name: escritorio-virtual
+
+# Usage: docker compose up -d --build  -> app + media server (LiveKit) + TURN server (coturn)
+# Database: SQLite on the chather-data volume (default) or external MySQL (NUXT_DB_DRIVER=mysql + NUXT_MYSQL_* in .env). HTTPS is handled by the proxy in front (Coolify/Traefik, Nginx…).
+
+services:
+  app:
+    build: .
+    image: escritorio-virtual:latest
+    restart: unless-stopped
+    env_file: .env
+    # Inside the container it is always 3000 (the healthcheck depends on it); the host port is APP_PORT
+    environment:
+      PORT: 3000
+      NUXT_LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      NUXT_LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+    # Presence (who is where) lives in memory and SQLite is a local file: run ONLY ONE replica.
+    volumes:
+      - chather-data:/data
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+  # Voice/video/screen SFU: each person uploads their camera only once (in layers) and LiveKit forwards
+  # each viewer the layer that fits their screen. Signaling (WebSocket on /rtc) goes through the HTTPS proxy.
+  livekit:
+    image: livekit/livekit-server:v1.13.9
+    restart: unless-stopped
+    # Coolify/Traefik: LIVEKIT_DOMAIN (host only, e.g. rtc.yourdomain.com) → port 7880, with HTTPS.
+    # In the app's .env: NUXT_LIVEKIT_URL=wss://<same host>. Without Traefik in front, these labels are ignored.
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.chather-livekit.rule=Host(`${LIVEKIT_DOMAIN:-}`)
+      - traefik.http.routers.chather-livekit.entrypoints=https
+      - traefik.http.routers.chather-livekit.tls=true
+      - traefik.http.routers.chather-livekit.tls.certresolver=letsencrypt
+      # Wins over a router the dashboard may have created for the same host (longer rule = higher priority)
+      - traefik.http.routers.chather-livekit.priority=1000
+      - traefik.http.services.chather-livekit.loadbalancer.server.port=7880
+    ports:
+      - "7880:7880"       # signaling (HTTPS proxy forwards /rtc here)
+      - "7881:7881"       # media over TCP (networks that block UDP)
+      - "7882:7882/udp"   # media over UDP (all connections on a single port)
+    environment:
+      LIVEKIT_CONFIG: |
+        port: 7880
+        rtc:
+          tcp_port: 7881
+          udp_port: 7882
+          node_ip: ${TURN_EXTERNAL_IP:-}
+          use_external_ip: false
+          # Corporate network/4G that cannot reach the ports above: goes through coturn
+          turn_servers:
+            - host: ${TURN_EXTERNAL_IP:-}
+              port: 3478
+              protocol: udp
+              username: ${TURN_USER:-escritorio}
+              credential: ${TURN_PASSWORD:-}
+            - host: ${TURN_EXTERNAL_IP:-}
+              port: 3478
+              protocol: tcp
+              username: ${TURN_USER:-escritorio}
+              credential: ${TURN_PASSWORD:-}
+        keys:
+          ${LIVEKIT_API_KEY:-}: ${LIVEKIT_API_SECRET:-}
+
+  coturn:
+    image: coturn/coturn:4.6.3
+    restart: unless-stopped
+    # TURN uses a large range of UDP ports: host networking avoids mapping them one by one
+    network_mode: host
+    environment:
+      TURN_USER: ${TURN_USER:-escritorio}
+      TURN_PASSWORD: ${TURN_PASSWORD:-}
+      TURN_REALM: ${TURN_REALM:-escritorio}
+      TURN_EXTERNAL_IP: ${TURN_EXTERNAL_IP:-}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        [ -n "$$TURN_PASSWORD" ] || { echo "defina TURN_PASSWORD no .env"; exit 1; }
+        [ -n "$$TURN_EXTERNAL_IP" ] || { echo "defina TURN_EXTERNAL_IP (IP público do servidor) no .env"; exit 1; }
+        exec turnserver -n --log-file=stdout --listening-port=3478 --fingerprint --lt-cred-mech \
+          --user="$$TURN_USER:$$TURN_PASSWORD" --realm="$$TURN_REALM" --external-ip="$$TURN_EXTERNAL_IP" \
+          --min-port=49160 --max-port=49999 --no-cli --no-tlsv1 --no-tlsv1_1
+
+volumes:
+  chather-data:

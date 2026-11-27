@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Pixelify Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+
+  --color-ink: #1c1830;
+  --color-paper: #f8f6ee;
+  --color-paper-dark: #d8d4c4;
+  --color-win: #26307e;
+  --color-win-dark: #161c52;
+  --color-nes-red: #e83a5a;
+  --color-nes-green: #38b048;
+  --color-nes-yellow: #f0c040;
+  --color-nes-blue: #3a7ae8;
+}
+
+html, body, #__nuxt {
+  height: 100%;
+}
+
+body {
+  background: #0e0b1e;
+  /* no double-tap zoom on mobile (the map has its own pinch zoom) */
+  touch-action: manipulation;
+  color: var(--color-paper);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+/* Non-pixel fonts look better with smoothing */
+html[data-font]:not([data-font="pixel"]) body {
+  -webkit-font-smoothing: antialiased;
+  font-smooth: auto;
+}
+
+canvas, .pixelated {
+  image-rendering: pixelated;
+}
+
+@layer components {
+  /* 16-bit RPG window: blue background, white border and dark outline */
+  .px-window {
+    background: linear-gradient(180deg, var(--color-win) 0%, var(--color-win-dark) 100%);
+    border: 3px solid var(--color-paper);
+    outline: 3px solid var(--color-ink);
+    border-radius: 6px;
+    box-shadow: 6px 6px 0 3px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Light dialog box (game text-box style) */
+  .px-paper {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: 3px solid var(--color-ink);
+    border-radius: 4px;
+    box-shadow: inset -3px -3px 0 var(--color-paper-dark), 4px 4px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  .px-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: 3px solid var(--color-ink);
+    border-radius: 4px;
+    box-shadow: inset -3px -3px 0 var(--color-paper-dark), inset 3px 3px 0 #ffffff;
+    transition: transform 60ms;
+    user-select: none;
+  }
+  .px-btn:hover { filter: brightness(1.06); }
+  .px-btn:active { transform: translateY(2px); box-shadow: inset 3px 3px 0 var(--color-paper-dark); }
+  .px-btn:disabled { opacity: 0.6; pointer-events: none; }
+
+  .px-btn-red {
+    background: var(--color-nes-red);
+    color: #fff;
+    box-shadow: inset -3px -3px 0 #a8203c, inset 3px 3px 0 #ff8aa0;
+  }
+  .px-btn-red:active { box-shadow: inset 3px 3px 0 #a8203c; }
+
+  .px-btn-green {
+    background: var(--color-nes-green);
+    color: #fff;
+    box-shadow: inset -3px -3px 0 #207a30, inset 3px 3px 0 #7ae08a;
+  }
+  .px-btn-green:active { box-shadow: inset 3px 3px 0 #207a30; }
+
+  .px-btn-blue {
+    background: var(--color-nes-blue);
+    color: #fff;
+    box-shadow: inset -3px -3px 0 #2050a8, inset 3px 3px 0 #8ab8ff;
+  }
+  .px-btn-blue:active { box-shadow: inset 3px 3px 0 #2050a8; }
+
+  .px-input {
+    width: 100%;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: 3px solid var(--color-ink);
+    border-radius: 4px;
+    box-shadow: inset 3px 3px 0 var(--color-paper-dark);
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    outline: none;
+  }
+  .px-input:focus { border-color: var(--color-nes-blue); }
+
+  .px-title {
+    font-family: var(--font-pixel);
+    text-shadow: 3px 3px 0 var(--color-ink);
+    letter-spacing: 0.02em;
+  }
+
+  /* Blinking ▶ arrow, like in game menus */
+  .px-cursor::before {
+    content: "▶";
+    margin-right: 0.4rem;
+    animation: px-blink 0.8s steps(1) infinite;
+  }
+}
+
+@keyframes px-blink {
+  50% { opacity: 0; }
+}
+
+@keyframes px-scroll {
+  from { background-position: 0 0; }
+  to { background-position: -2304px -1536px; }
+}
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--color-win-dark); }
+::-webkit-scrollbar-thumb { background: var(--color-paper-dark); border: 2px solid var(--color-win-dark); }
+
+@layer components {
+  .px-btn-yellow {
+    background: var(--color-nes-yellow);
+    color: var(--color-ink);
+    box-shadow: inset -3px -3px 0 #b08a20, inset 3px 3px 0 #ffe890;
+  }
+  .px-btn-yellow:active { box-shadow: inset 3px 3px 0 #b08a20; }
+}

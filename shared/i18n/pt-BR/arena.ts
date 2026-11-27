@@ -1,0 +1,27 @@
+import type en from '../en/arena'
+
+export default {
+  "arena.move.punch": "Soco",
+  "arena.move.kick": "Chute",
+  "arena.move.energy": "Energia",
+  "arena.move.spin": "Giro",
+  "arena.move.title": "{name} — dano {dmg}",
+  "arena.hud.life": "VIDA",
+  "arena.hud.blockTitle": "Segure para defender (reduz 75% do dano)",
+  "arena.hud.block": "Defesa",
+  "arena.hud.enter": "🥊 Entre no ringue para lutar · a plateia é zona segura",
+  "arena.hud.guildsTitle": "Guildas: mesma guilda não se ataca",
+  "arena.hud.guild": "Guilda",
+  "arena.hud.ffaTitle": "Contra todos: você bate e apanha até da sua guilda",
+  "arena.hud.ffa": "Contra todos",
+  "arena.hud.guildMode": "Modo guilda",
+  "arena.hud.scoreboard": "PLACAR K.O.",
+  "arena.hud.nobody": "ninguém ainda",
+  "arena.pb.splat": "🎨 Você foi pintado! Voltando ao vestiário…",
+  "arena.pb.shootTitle": "Atira para onde você está virado · um acerto tira do jogo",
+  "arena.pb.shoot": "🔫 Atirar",
+  "arena.pb.enter": "🎨 Passe pela rede para jogar · um acerto e você está fora",
+  "arena.pb.guildsTitle": "Guildas: mesma guilda não se pinta",
+  "arena.pb.ffaTitle": "Contra todos: você pinta e é pintado até pela sua guilda",
+  "arena.pb.scoreboard": "PLACAR",
+} satisfies Record<keyof typeof en, string>

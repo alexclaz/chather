@@ -1,0 +1,16 @@
+node_modules
+.nuxt
+.output
+.data
+.git
+.github
+.vscode
+.idea
+.env
+.env.*
+!.env.example
+*.log
+Dockerfile
+docker-compose*.yml
+deploy
+README.md

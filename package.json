@@ -1,0 +1,25 @@
+{
+  "name": "chather",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "db:import-mysql": "node --env-file-if-exists=.env scripts/mysql-to-sqlite.mjs"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "livekit-client": "2.22.4",
+    "mysql2": "^3.24.6",
+    "nuxt": "^4.6.1",
+    "nuxt-auth-utils": "^0.5.31",
+    "tailwindcss": "^4.3.3",
+    "vue": "^3.5.44"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.3.13"
+  }
+}
