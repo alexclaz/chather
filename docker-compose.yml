@@ -63,24 +63,24 @@ services:
         keys:
           ${LIVEKIT_API_KEY:-}: ${LIVEKIT_API_SECRET:-}
 
-  coturn:
-    image: coturn/coturn:4.6.3
-    restart: unless-stopped
-    # TURN uses a large range of UDP ports: host networking avoids mapping them one by one
-    network_mode: host
-    environment:
-      TURN_USER: ${TURN_USER:-escritorio}
-      TURN_PASSWORD: ${TURN_PASSWORD:-}
-      TURN_REALM: ${TURN_REALM:-escritorio}
-      TURN_EXTERNAL_IP: ${TURN_EXTERNAL_IP:-}
-    entrypoint: ["sh", "-c"]
-    command:
-      - |
-        [ -n "$$TURN_PASSWORD" ] || { echo "defina TURN_PASSWORD no .env"; exit 1; }
-        [ -n "$$TURN_EXTERNAL_IP" ] || { echo "defina TURN_EXTERNAL_IP (IP público do servidor) no .env"; exit 1; }
-        exec turnserver -n --log-file=stdout --listening-port=3478 --fingerprint --lt-cred-mech \
-          --user="$$TURN_USER:$$TURN_PASSWORD" --realm="$$TURN_REALM" --external-ip="$$TURN_EXTERNAL_IP" \
-          --min-port=49160 --max-port=49999 --no-cli --no-tlsv1 --no-tlsv1_1
+  # coturn:
+  #   image: coturn/coturn:4.6.3
+  #   restart: unless-stopped
+  #   # TURN uses a large range of UDP ports: host networking avoids mapping them one by one
+  #   network_mode: host
+  #   environment:
+  #     TURN_USER: ${TURN_USER:-escritorio}
+  #     TURN_PASSWORD: ${TURN_PASSWORD:-}
+  #     TURN_REALM: ${TURN_REALM:-escritorio}
+  #     TURN_EXTERNAL_IP: ${TURN_EXTERNAL_IP:-}
+  #   entrypoint: ["sh", "-c"]
+  #   command:
+  #     - |
+  #       [ -n "$$TURN_PASSWORD" ] || { echo "defina TURN_PASSWORD no .env"; exit 1; }
+  #       [ -n "$$TURN_EXTERNAL_IP" ] || { echo "defina TURN_EXTERNAL_IP (IP público do servidor) no .env"; exit 1; }
+  #       exec turnserver -n --log-file=stdout --listening-port=3478 --fingerprint --lt-cred-mech \
+  #         --user="$$TURN_USER:$$TURN_PASSWORD" --realm="$$TURN_REALM" --external-ip="$$TURN_EXTERNAL_IP" \
+  #         --min-port=49160 --max-port=49999 --no-cli --no-tlsv1 --no-tlsv1_1
 
 volumes:
   chather-data:

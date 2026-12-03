@@ -12,10 +12,10 @@ export const UI_FONTS = [
 export type UiFontId = typeof UI_FONTS[number]['id']
 
 const FONT_KEY = 'office.font'
-const current = ref<UiFontId>('pixel')
+const current = ref<UiFontId>('clean')
 
 function fontOf(id: UiFontId) {
-  return UI_FONTS.find(f => f.id === id) ?? UI_FONTS[0]
+  return UI_FONTS.find(f => f.id === id) ?? UI_FONTS.find(f => f.id === 'clean')!
 }
 
 function apply() {

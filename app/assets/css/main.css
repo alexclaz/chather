@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Pixelify Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
   --font-pixel: "Press Start 2P", ui-monospace, monospace;
 
   --color-ink: #1c1830;
@@ -24,14 +24,13 @@ body {
   /* no double-tap zoom on mobile (the map has its own pinch zoom) */
   touch-action: manipulation;
   color: var(--color-paper);
-  -webkit-font-smoothing: none;
-  font-smooth: never;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Non-pixel fonts look better with smoothing */
-html[data-font]:not([data-font="pixel"]) body {
-  -webkit-font-smoothing: antialiased;
-  font-smooth: auto;
+/* The pixel font stays crisp without smoothing */
+html[data-font="pixel"] body {
+  -webkit-font-smoothing: none;
+  font-smooth: never;
 }
 
 canvas, .pixelated {
